@@ -7,173 +7,214 @@
   <!-- NEXTJS-LIKE FONT -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
 
   <style>
-    :root {
-      --bg: #0b0b0c;
-      --panel: #111214;
-      --border: #1f1f22;
-      --text: #eaeaea;
-      --muted: #9a9a9a;
-      --accent: #ffffff;
-      --success: #4ade80;
-      --error: #f87171;
+    /* Theme tokens inspired by shadcn / Next UI */
+    :root{
+      --bg:#0b0b0c;
+      --panel: rgba(255,255,255,0.03);
+      --glass: rgba(255,255,255,0.02);
+      --muted: #9aa3b2;
+      --text:#e6eef8;
+      --accent:#7c3aed; /* purple */
+      --accent-2:#60a5fa; /* blue */
+      --success:#4ade80;
+      --error:#f87171;
+      --card-radius:14px;
+      --card-pad:20px;
+      --glass-blur:10px;
+      --shadow: 0 10px 40px rgba(3,6,18,0.6);
     }
 
-    * {
-      box-sizing: border-box;
-      font-family: Inter, system-ui, sans-serif;
-    }   
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto;
+      background: linear-gradient(180deg, rgba(10,11,12,1) 0%, rgba(7,8,9,1) 100%);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+      padding:48px 36px;
+      display:flex; align-items:flex-start; justify-content:center;
     }
 
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 32px;
+    .wrap{ width:100%; max-width:1200px; position:relative; }
+
+    /* massive hero typography like the image */
+    .hero-type{
+      position:absolute; left: -40px; top: -40px; pointer-events:none; z-index:0;
+      font-weight:900; color:rgba(255,255,255,0.06);
+      transform: skewX(-12deg);
+      white-space:nowrap;
+      font-size:18vw; line-height:0.9; user-select:none;
+      mix-blend-mode:screen;
+    }
+    /* second layer to mimic two-line contrast */
+    .hero-type .sub{
+      display:block; color:rgba(255,255,255,0.12); margin-left:4vw; transform:skewX(-12deg);
     }
 
-    h1 {
-      font-size: 32px;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
+    header{ position:relative; z-index:2; display:flex; align-items:center; gap:16px; margin-bottom:18px }
+    .logo{ width:54px; height:54px; border-radius:12px; display:grid; place-items:center; font-weight:900; color:#061024; background:linear-gradient(135deg,var(--accent-2),var(--accent)); box-shadow:0 8px 30px rgba(49,30,77,0.45) }
+    h1{ margin:0; font-size:18px }
+    .subtitle{ margin:0; color:var(--muted); font-size:13px }
 
-    .subtitle {
-      color: var(--muted);
-      margin-bottom: 24px;
-    }
+    /* layout */
+    .grid-main{ display:grid; grid-template-columns: 380px 1fr; gap:28px; align-items:start; z-index:2 }
 
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 20px;
-    }
+    /* left panel - settings */
+    .side-card{ background:var(--panel); border-radius:var(--card-radius); padding:var(--card-pad); box-shadow:var(--shadow); border:1px solid rgba(255,255,255,0.03); backdrop-filter: blur(var(--glass-blur)); }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
+    .field{ margin-bottom:12px }
+    label{ display:block; font-size:12px; color:var(--muted); font-weight:700; margin-bottom:6px }
 
-    label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      display: block;
-      margin-bottom: 6px;
+    input, textarea, select{
+      width:100%; padding:10px 12px; background:transparent; border-radius:10px; color:var(--text);
+      border:1px solid rgba(255,255,255,0.04); outline:none; font-size:14px; transition:box-shadow .15s ease, border-color .12s ease, transform .12s ease;
     }
+    input::placeholder{ color:rgba(255,255,255,0.18) }
+    input:focus{ border-color: rgba(96,165,250,0.9); box-shadow: 0 8px 30px rgba(96,165,250,0.06); transform: translateY(-2px) }
 
-    input {
-      width: 100%;
-      padding: 10px 12px;
-      background: #0f0f11;
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 8px;
-      font-size: 14px;
-    }
+    .controls-row{ display:flex; gap:10px; align-items:center }
 
-    textarea {
-      width: 100%;
-      height: 420px;
-      padding: 14px;
-      background: #0f0f11;
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      font-size: 14px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
+    /* buttons similar to shadcn: clean with subtle shadow */
+    .btn{ display:inline-flex; align-items:center; gap:8px; padding:10px 14px; border-radius:10px; font-weight:700; cursor:pointer; border:none }
+    .btn-primary{ background:linear-gradient(180deg,var(--accent-2), var(--accent)); color:#041018; box-shadow: 0 8px 30px rgba(38,59,122,0.18); }
+    .btn-ghost{ background:transparent; color:var(--text); border:1px solid rgba(255,255,255,0.04) }
+    .btn:active{ transform:translateY(1px) }
+    .btn:hover{ transform:translateY(-4px); transition: transform .12s ease }
+    .btn[disabled]{ opacity:.6; cursor:not-allowed; transform:none }
 
-    .actions {
-      display: flex;
-      gap: 12px;
-      margin-top: 12px;
-    }
+    .status{ margin-top:10px; font-weight:700; color:var(--muted); display:flex; gap:10px; align-items:center }
+    .status.success{ color:var(--success) }
+    .status.error{ color:var(--error) }
 
-    button {
-      padding: 10px 16px;
-      background: var(--accent);
-      color: #000;
-      font-weight: 700;
-      border-radius: 8px;
-      border: none;
-      cursor: pointer;
-    }
+    .spinner{ width:18px; height:18px; border-radius:50%; border:2px solid rgba(255,255,255,0.06); border-top-color:rgba(255,255,255,0.9); animation:spin .8s linear infinite }
 
-    button.secondary {
-      background: #1c1c1f;
-      color: var(--text);
-    }
+    /* editor card */
+    .editor-card{ background: linear-gradient(180deg, rgba(255,255,255,0.018), rgba(255,255,255,0.01)); border-radius:16px; padding:18px; box-shadow:var(--shadow); border:1px solid rgba(255,255,255,0.03); position:relative }
+    textarea#editor{ height:640px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:14px; resize:vertical }
 
-    .status {
-      margin-top: 12px;
-      font-size: 13px;
-      font-weight: 600;
-    }
+    /* subtle entrance + hover */
+    .side-card, .editor-card{ transform:translateY(6px); opacity:0; animation:enter .56s forwards cubic-bezier(.2,.9,.2,1) }
+    .side-card{ animation-delay:.06s }
+    .editor-card{ animation-delay:.12s }
 
-    .success { color: var(--success); }
-    .error { color: var(--error); }
+    @keyframes enter{ to{ transform:none; opacity:1 } }
+    @keyframes spin{ to{ transform:rotate(360deg) } }
+
+    /* small responsive */
+    @media (max-width:980px){ .grid-main{ grid-template-columns: 1fr; } textarea#editor{ height:380px } .hero-type{ display:none } }
+
+    /* accent pulse for save hint */
+    .pulse{ animation:pulse 1s ease-out }
+    @keyframes pulse{ 0%{ box-shadow:0 0 0 0 rgba(96,165,250,0.12) } 70%{ box-shadow:0 0 0 14px rgba(96,165,250,0.02) } 100%{ box-shadow:0 0 0 0 rgba(96,165,250,0) } }
+
+    /* small flash when content updated */
+    .flash{ animation:flashIt .9s ease-out }
+    @keyframes flashIt{ 0%{ box-shadow:0 0 0 0 rgba(124,58,237,0.16) } 60%{ box-shadow:0 0 0 18px rgba(124,58,237,0.02) } 100%{ box-shadow:0 0 0 0 rgba(124,58,237,0) } }
+
   </style>
 </head>
 <body>
 
-<div class="container">
-  <h1>Cloud Notepad</h1>
-  <div class="subtitle">Frontend-only • GitHub-backed • No server</div>
+<div class="wrap">
+  <!-- Huge background typography to mimic the supplied image vibe -->
+  <div class="hero-type" aria-hidden="true">THE<br><span class="sub">DESIGN</span></div>
 
-  <div class="card">
-    <div class="grid">
-      <div>
-        <label>GitHub Token</label>
-        <input id="token" type="password" placeholder="github_pat_..." />
+  <header>
+    <div class="logo">CN</div>
+    <div>
+      <h1>Cloud Notepad</h1>
+      <div class="subtitle">Frontend-only • GitHub-backed • No server</div>
+    </div>
+  </header>
+
+  <main class="grid-main">
+    <!-- left: settings panel (preserve IDs for JS) -->
+    <aside class="side-card">
+      <div class="field">
+        <label for="token">GitHub Token</label>
+        <input id="token" type="password" placeholder="github_pat_..." autocomplete="off" />
       </div>
-      <div>
-        <label>Repository</label>
+
+      <div class="field">
+        <label for="repo">Repository</label>
         <input id="repo" placeholder="username/repo" />
       </div>
-      <div>
-        <label>Branch</label>
-        <input id="branch" value="main" />
+
+      <div class="controls-row" style="margin-bottom:12px">
+        <div style="flex:1">
+          <label for="branch">Branch</label>
+          <input id="branch" value="main" />
+        </div>
+        <div style="width:120px">
+          <label for="filename">File</label>
+          <input id="filename" value="notes.txt" />
+        </div>
       </div>
-      <div>
-        <label>Folder</label>
+
+      <div class="field">
+        <label for="folder">Folder</label>
         <input id="folder" value="notes" />
       </div>
-      <div>
-        <label>File Name</label>
-        <input id="filename" value="notes.txt" />
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:12px">
+        <div style="display:flex; gap:8px">
+          <button id="loadBtn" class="btn btn-primary" onclick="loadFile()">Load</button>
+          <button id="saveBtn" class="btn btn-primary" onclick="saveFile()">Save</button>
+          <button id="clearBtn" class="btn btn-ghost" onclick="clearText()">Clear</button>
+        </div>
+
+        <div id="status" class="status" aria-live="polite" style="margin-left:auto;">
+          <div class="spinner" id="spinner" style="display:none"></div>
+          <div class="msg" id="statusMsg">Ready</div>
+        </div>
       </div>
-    </div>
+    </aside>
 
-    <div class="actions">
-      <button onclick="loadFile()">Load File</button>
-      <button onclick="saveFile()">Save File</button>
-      <button class="secondary" onclick="clearText()">Clear</button>
-    </div>
-
-    <div id="status" class="status">Ready</div>
-  </div>
-
-  <div class="card">
-    <textarea id="editor" placeholder="Write your notes here..."></textarea>
-  </div>
+    <!-- right: editor card (preserve textarea id) -->
+    <section class="editor-card">
+      <textarea id="editor" placeholder="Write your notes here..."></textarea>
+    </section>
+  </main>
 </div>
 
 <script>
-  const statusEl = document.getElementById("status");
+  // Cached elements
+  const statusEl = document.getElementById('status');
+  const statusMsg = document.getElementById('statusMsg');
+  const spinner = document.getElementById('spinner');
+  const loadBtn = document.getElementById('loadBtn');
+  const saveBtn = document.getElementById('saveBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const editor = document.getElementById('editor');
+  const token = document.getElementById('token');
+  const repo = document.getElementById('repo');
+  const branch = document.getElementById('branch');
+  const folder = document.getElementById('folder');
+  const filename = document.getElementById('filename');
 
-  function setStatus(msg, type = "success") {
-    statusEl.textContent = msg;
-    statusEl.className = "status " + type;
+  function setStatus(msg, type = 'muted') {
+    statusEl.classList.remove('success','error');
+    if (type === 'success') statusEl.classList.add('success');
+    if (type === 'error') statusEl.classList.add('error');
+
+    // animate message
+    statusMsg.style.opacity = 0; 
+    setTimeout(() => { statusMsg.textContent = msg; statusMsg.style.opacity = 1; }, 120);
+  }
+
+  function setLoading(loading, hint = '') {
+    if (loading) {
+      spinner.style.display = 'inline-block';
+      loadBtn.disabled = true; saveBtn.disabled = true; clearBtn.disabled = true;
+      setStatus(hint || 'Working...', 'muted');
+    } else {
+      spinner.style.display = 'none';
+      loadBtn.disabled = false; saveBtn.disabled = false; clearBtn.disabled = false;
+    }
   }
 
   function cfg() {
@@ -188,72 +229,79 @@
   }
 
   async function loadFile() {
-    const { token, repo, branch, folder, file } = cfg();
-    const path = folder ? `${folder}/${file}` : file;
+    const { token: t, repo: r, branch: b, folder: f, file } = cfg();
+    const path = f ? `${f}/${file}` : file;
 
+    setLoading(true, 'Loading file...');
     try {
-      const r = await fetch(
-        `https://api.github.com/repos/${repo}/contents/${path}?ref=${branch}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/vnd.github+json"
-          }
-        }
-      );
+      const res = await fetch(`https://api.github.com/repos/${r}/contents/${path}?ref=${b}`, {
+        headers: { Authorization: `Bearer ${t}`, Accept: 'application/vnd.github+json' }
+      });
 
-      if (!r.ok) throw new Error("File not found");
+      if (!res.ok) throw new Error('File not found or access denied');
 
-      const j = await r.json();
-      editor.value = atob(j.content.replace(/\n/g, ""));
-      setStatus("File loaded successfully");
+      const j = await res.json();
+      editor.value = atob(j.content.replace(/\n/g, ''));
+      editor.classList.add('flash');
+      setTimeout(() => editor.classList.remove('flash'), 900);
+
+      setStatus('File loaded successfully', 'success');
     } catch (e) {
-      setStatus(e.message, "error");
+      setStatus(e.message || 'Load failed', 'error');
+    } finally {
+      setLoading(false);
     }
   }
 
   async function saveFile() {
-    const { token, repo, branch, folder, file, text } = cfg();
-    const path = folder ? `${folder}/${file}` : file;
+    const { token: t, repo: r, branch: b, folder: f, file, text } = cfg();
+    const path = f ? `${f}/${file}` : file;
     let sha;
 
+    setLoading(true, 'Saving file...');
     try {
-      const check = await fetch(
-        `https://api.github.com/repos/${repo}/contents/${path}?ref=${branch}`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      if (check.ok) sha = (await check.json()).sha;
-    } catch {}
+      // get existing sha if present
+      try {
+        const check = await fetch(`https://api.github.com/repos/${r}/contents/${path}?ref=${b}`, { headers: { Authorization: `Bearer ${t}` } });
+        if (check.ok) sha = (await check.json()).sha;
+      } catch (e) { /* ignore */ }
 
-    try {
-      const r = await fetch(
-        `https://api.github.com/repos/${repo}/contents/${path}`,
-        {
-          method: "PUT",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/vnd.github+json"
-          },
-          body: JSON.stringify({
-            message: `Update ${file}`,
-            content: btoa(text),
-            branch,
-            ...(sha && { sha })
-          })
-        }
-      );
+      const rres = await fetch(`https://api.github.com/repos/${r}/contents/${path}`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${t}`, Accept: 'application/vnd.github+json' },
+        body: JSON.stringify({ message: `Update ${file}`, content: btoa(text), branch: b, ...(sha && { sha }) })
+      });
 
-      if (!r.ok) throw new Error("Save failed");
-      setStatus("File saved successfully");
+      if (!rres.ok) {
+        const err = await rres.json().catch(() => null);
+        throw new Error((err && err.message) || 'Save failed');
+      }
+
+      setStatus('File saved successfully', 'success');
     } catch (e) {
-      setStatus(e.message, "error");
+      setStatus(e.message || 'Save failed', 'error');
+    } finally {
+      setLoading(false);
     }
   }
 
   function clearText() {
-    editor.value = "";
-    setStatus("Editor cleared");
+    editor.value = '';
+    editor.classList.add('flash');
+    setTimeout(() => editor.classList.remove('flash'), 900);
+    setStatus('Editor cleared', 'muted');
   }
+
+  // subtle auto-save hint (non-invasive): show pulse on save button after editing
+  let typingTimer; 
+  editor.addEventListener('input', () => {
+    saveBtn.classList.add('pulse');
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(() => saveBtn.classList.remove('pulse'), 900);
+  });
+
+  // initial entrance
+  window.addEventListener('load', () => { document.querySelector('header').style.opacity = 1; });
 </script>
 
 </body>
