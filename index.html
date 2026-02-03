@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cloud Notepad</title>
+
+  <!-- NEXTJS-LIKE FONT -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0b0b0c;
+      --panel: #111214;
+      --border: #1f1f22;
+      --text: #eaeaea;
+      --muted: #9a9a9a;
+      --accent: #ffffff;
+      --success: #4ade80;
+      --error: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: Inter, system-ui, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px;
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      background: #0f0f11;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 420px;
+      padding: 14px;
+      background: #0f0f11;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    button {
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #000;
+      font-weight: 700;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #1c1c1f;
+      color: var(--text);
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .success { color: var(--success); }
+    .error { color: var(--error); }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Cloud Notepad</h1>
+  <div class="subtitle">Frontend-only • GitHub-backed • No server</div>
+
+  <div class="card">
+    <div class="grid">
+      <div>
+        <label>GitHub Token</label>
+        <input id="token" type="password" placeholder="github_pat_..." />
+      </div>
+      <div>
+        <label>Repository</label>
+        <input id="repo" placeholder="username/repo" />
+      </div>
+      <div>
+        <label>Branch</label>
+        <input id="branch" value="main" />
+      </div>
+      <div>
+        <label>Folder</label>
+        <input id="folder" value="notes" />
+      </div>
+      <div>
+        <label>File Name</label>
+        <input id="filename" value="notes.txt" />
+      </div>
+    </div>
+
+    <div class="actions">
+      <button onclick="loadFile()">Load File</button>
+      <button onclick="saveFile()">Save File</button>
+      <button class="secondary" onclick="clearText()">Clear</button>
+    </div>
+
+    <div id="status" class="status">Ready</div>
+  </div>
+
+  <div class="card">
+    <textarea id="editor" placeholder="Write your notes here..."></textarea>
+  </div>
+</div>
+
+<script>
+  const statusEl = document.getElementById("status");
+
+  function setStatus(msg, type = "success") {
+    statusEl.textContent = msg;
+    statusEl.className = "status " + type;
+  }
+
+  function cfg() {
+    return {
+      token: token.value.trim(),
+      repo: repo.value.trim(),
+      branch: branch.value.trim(),
+      folder: folder.value.trim(),
+      file: filename.value.trim(),
+      text: editor.value
+    };
+  }
+
+  async function loadFile() {
+    const { token, repo, branch, folder, file } = cfg();
+    const path = folder ? `${folder}/${file}` : file;
+
+    try {
+      const r = await fetch(
+        `https://api.github.com/repos/${repo}/contents/${path}?ref=${branch}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/vnd.github+json"
+          }
+        }
+      );
+
+      if (!r.ok) throw new Error("File not found");
+
+      const j = await r.json();
+      editor.value = atob(j.content.replace(/\n/g, ""));
+      setStatus("File loaded successfully");
+    } catch (e) {
+      setStatus(e.message, "error");
+    }
+  }
+
+  async function saveFile() {
+    const { token, repo, branch, folder, file, text } = cfg();
+    const path = folder ? `${folder}/${file}` : file;
+    let sha;
+
+    try {
+      const check = await fetch(
+        `https://api.github.com/repos/${repo}/contents/${path}?ref=${branch}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (check.ok) sha = (await check.json()).sha;
+    } catch {}
+
+    try {
+      const r = await fetch(
+        `https://api.github.com/repos/${repo}/contents/${path}`,
+        {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/vnd.github+json"
+          },
+          body: JSON.stringify({
+            message: `Update ${file}`,
+            content: btoa(text),
+            branch,
+            ...(sha && { sha })
+          })
+        }
+      );
+
+      if (!r.ok) throw new Error("Save failed");
+      setStatus("File saved successfully");
+    } catch (e) {
+      setStatus(e.message, "error");
+    }
+  }
+
+  function clearText() {
+    editor.value = "";
+    setStatus("Editor cleared");
+  }
+</script>
+
+</body>
+</html>

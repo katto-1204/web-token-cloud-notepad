@@ -1,0 +1,18 @@
+Cloud Notepad – Main Notes File
+
+This file is stored in a GitHub repository and loaded directly into a web-based notepad.
+
+Example workflow:
+1. Enter the file name: notes.txt
+2. Click "Load File"
+3. Edit this text in the textarea
+4. Click "Save File"
+5. Reload the file to confirm changes
+
+This confirms:
+- GitHub API fetch is working
+- Base64 decoding is correct
+- Textarea editing is functional
+- GitHub API update is successful
+
+You can freely modify or delete any of this content.

@@ -1,0 +1,12 @@
+Cloud Notepad – TODO
+
+- Add autosave
+- Add file list viewer
+- Add OAuth instead of manual token
+- Encrypt text before saving
+- Add offline fallback using localStorage
+
+This file exists to show:
+- Multiple file support
+- Simple text persistence
+- Cloud-backed notes management
